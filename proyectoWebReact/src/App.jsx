@@ -1,122 +1,171 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from "react";
 
-function App() {
-  const [count, setCount] = useState(0)
+// Importa useState para guardar datos que pueden cambiar.
+
+/* Esta es la función que muestra el tablero. */
+function Board({ xIsNext, squares, onPlay }) {
+  // Se ejecuta cuando hacemos clic en un casillero.
+  function handleClick(i) {
+    // Si ya ganó alguien o el casillero está ocupado, no hace nada.
+    if (calculateWinner(squares) || squares[i]) {
+      return;
+    }
+
+    // Hace una copia del tablero.
+    const nextSquares = squares.slice();
+
+    // Coloca una X o una O según el turno.
+    if (xIsNext) {
+      nextSquares[i] = "X";
+    } else {
+      nextSquares[i] = "O";
+    }
+
+    // Envía el tablero actualizado.
+    onPlay(nextSquares);
+  }
+
+  // Representa un solo casillero.
+  function Square({ value, onSquareClick }) {
+    return (
+      // Botón donde aparece la X o la O.
+      <button className="square" onClick={onSquareClick}>
+        {value}
+      </button>
+    );
+  }
+
+  // Guarda quién ganó.
+  const winner = calculateWinner(squares);
+
+  // Texto que se mostrará arriba del tablero.
+  let status;
+
+  // Si hay ganador, lo muestra.
+  if (winner) {
+    status = "Ganador: " + winner;
+  } else {
+    // Si no, muestra de quién es el turno.
+    status = "Siguiente jugador: " + (xIsNext ? "X" : "O");
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      {/* Muestra el estado del juego. */}
+      <div className="status">{status}</div>
 
-      <div className="ticks"></div>
+      {/* Primera fila */}
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {/* Segunda fila */}
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      {/* Tercera fila */}
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
     </>
-  )
+  );
 }
 
-export default App
+// Función principal del juego.
+export default function Game() {
+  // Guarda todas las jugadas.
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+
+  // Guarda en qué jugada estamos.
+  const [currentMove, setCurrentMove] = useState(0);
+
+  // Decide si juega X o O.
+  const xIsNext = currentMove % 2 === 0;
+
+  // Obtiene el tablero actual.
+  const currentSquares = history[currentMove];
+
+  // Se ejecuta después de cada jugada.
+  function handlePlay(nextSquares) {
+    // Guarda la nueva jugada en el historial.
+    const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
+
+    setHistory(nextHistory);
+
+    // Avanza a la última jugada.
+    setCurrentMove(nextHistory.length - 1);
+  }
+
+  // Permite volver a una jugada anterior.
+  function jumpTo(nextMove) {
+    setCurrentMove(nextMove);
+  }
+
+  // Crea un botón por cada jugada.
+  const moves = history.map((squares, move) => {
+    let description;
+
+    if (move > 0) {
+      description = "Ir hacia la jugada #" + move;
+    } else {
+      description = "Ir al inicio del juego";
+    }
+
+    return (
+      <li key={move}>
+        {/* Vuelve a la jugada elegida. */}
+        <button onClick={() => jumpTo(move)}>{description}</button>
+      </li>
+    );
+  });
+
+  return (
+    <div className="game">
+      {/* Tablero */}
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+      </div>
+
+      {/* Lista de jugadas */}
+      <div className="game-info">
+        <ol>{moves}</ol>
+      </div>
+    </div>
+  );
+}
+
+// Busca si hay un ganador.
+function calculateWinner(squares) {
+  // Todas las formas posibles de ganar.
+  const lines = [
+    [0, 1, 2], // Fila 1
+    [3, 4, 5], // Fila 2
+    [6, 7, 8], // Fila 3
+    [0, 3, 6], // Columna 1
+    [1, 4, 7], // Columna 2
+    [2, 5, 8], // Columna 3
+    [0, 4, 8], // Diagonal
+    [2, 4, 6], // Diagonal
+  ];
+
+  // Recorre todas las combinaciones.
+  for (let i = 0; i < lines.length; i++) {
+    // Obtiene tres posiciones.
+    const [a, b, c] = lines[i];
+
+    // Si las tres tienen la misma letra, hay un ganador.
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return squares[a];
+    }
+  }
+
+  // Si nadie ganó, devuelve null.
+  return null;
+}
